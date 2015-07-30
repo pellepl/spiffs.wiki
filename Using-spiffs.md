@@ -26,6 +26,8 @@ However, if `SPIFFS_USE_MAGIC` is enabled, three things can happen.
 
 ##Formatting#
 
+First of all: **spiffs must be unmounted when formatting flash**.
+
 Unfortunately, the formatting in spiffs became a bit awkward. The problem is that spiffs must be unmounted prior to formatting, but must be run-time configured for `SPIFFS_format`. Because I'm stupid, I never made a `SPIFFS_config` in the beginning. So you will have to mount, unmount, format, and mount again. Reasons? As stated before, I'm stupid, and because there was no formatting in the beginning. One just called a mass erase of the flash. Well, read on.
 
 Formatting is dependent on if the compile-time configuration `SPIFFS_USE_MAGIC` is enabled or not.
@@ -44,7 +46,7 @@ If `SPIFFS_USE_MAGIC` is enabled, mounting procedure will look for magic. Recomm
 2. If `SPIFFS_mount` fails with `SPIFFS_ERR_NOT_A_FS`, call `SPIFFS_format`, then call `SPIFFS_mount` again.
 
 
-In all cases: **spiffs must be unmounted when formatting flash**. Bad things will happen otherwise.
+Again, in all cases: **spiffs must be unmounted when formatting flash**. Bad things will happen otherwise.
 
 #Simple examples#
 
