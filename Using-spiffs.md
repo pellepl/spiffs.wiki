@@ -128,7 +128,7 @@ As spiffs is inherently slow there is a non-posix way of doing this, using `SPIF
   struct spiffs_dirent e;
   struct spiffs_dirent *pe = &e;
 
-  spiffs_fd fd = -1;
+  spiffs_file fd = -1;
 
   SPIFFS_opendir(&fs, "/", &d);
   while ((pe = SPIFFS_readdir(&d, pe))) {
