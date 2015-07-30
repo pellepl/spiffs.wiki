@@ -9,6 +9,11 @@ To get the specific error code for the last failure, `SPIFFS_errno` can be calle
 
 The error codes are defined in [spiffs.h](https://github.com/pellepl/spiffs/blob/master/src/spiffs.h).
 
+**Do check the result from each spiffs call. Really.** 
+Not doing so, and considering happy-flow only, will lure out problems that are hard to detect and even might corrupt your fs. I know, it's dead boring, it makes the code dead ugly, it's a pain in the a--e.
+
+But it's worth it.
+
 ##Mounting#
 Mounting spiffs is equal to configuring the run-time parts. One simply calls `SPIFFS_mount` with correct parameters and hopes that the return code is ok. See corresponding mount function in [spiffs.h](https://github.com/pellepl/spiffs/blob/master/src/spiffs.h) for details.
 
