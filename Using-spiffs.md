@@ -1,14 +1,120 @@
-#Using spiffs#
+Spiffs' API is posix-like, but not fully posix compliant. That said, there's still a lot to be learned from resources and examples on posix file handling on the internet. I will not try to educate in posix here. This is more of a 'Getting started' page. In these examples, it is assumed that spiffs is successfully configured (see [Configure spiffs](https://github.com/pellepl/spiffs/wiki/Configure-spiffs)).
 
-Spiffs' API is posix-like, but not fully posix compliant. That said, there's still a lot to be learned from resources and examples on posix file handling on the internet. This is more of a 'Getting started' page. In these examples, it is assumed that spiffs is successfully configured (see [Configure spiffs](https://github.com/pellepl/spiffs/wiki/Configure-spiffs))
+#First of all#
+
+##Checking errors#
+All api functions returns something positive (or zero) when everything is ok and something negative when something is bad.
+
+To get the specific error code for the last failure, `SPIFFS_errno` can be called.
+
+The error codes are defined in [spiffs.h](https://github.com/pellepl/spiffs/blob/master/src/spiffs.h).
 
 ##Mounting#
+Mounting spiffs is equal to configuring the run-time parts. One simply calls `SPIFFS_mount` with correct parameters and hopes that the return code is ok. See corresponding mount function in [spiffs.h](https://github.com/pellepl/spiffs/blob/master/src/spiffs.h) for details.
 
+Mounting can behave differently depending on if the compile-time configuration `SPIFFS_USE_MAGIC` is enabled or not. If enabled, this configuration will put a magic number somewhere in each block in order to validate that the underlying flash structure is indeed a spiffs file system. 
+
+If `SPIFFS_USE_MAGIC` is disabled, spiffs simply assumes that the underlying flash is prepared and fine, and will return ok without even actual looking at the flash. Due to the memory restriction, everything is lazily checked in spiffs.
+
+However, if `SPIFFS_USE_MAGIC` is enabled, three things can happen. 
+
+1. You'll get error `SPIFFS_ERR_MAGIC_NOT_POSSIBLE`. This means that with your current configuration, there simply is no space in the blocks to put the magic in. This is positive in a way, because you have managed to configure spiffs to waste no bits at all. To overcome this one can try another page size or block size.
+
+2. You'll get error `SPIFFS_ERR_NOT_A_FS`. This means that the underlying structure was checked, but spiffs found more than one block not having the magic. Spiffs allows one block without magic, would there be a power loss during an erase. Call `SPIFFS_format` and try mounting again.
+
+3. You'll get ok. Yay.
 
 ##Formatting#
 
-##Create a file and read it#
+Unfortunately, the formatting in spiffs became a bit awkward. The problem is that spiffs must be unmounted prior to formatting, but must be run-time configured for `SPIFFS_format`. Because I'm stupid, I never made a `SPIFFS_config` in the beginning. So you will have to mount, unmount, format, and mount again. Reasons? As stated before, I'm stupid, and because there was no formatting in the beginning. One just called a mass erase of the flash. Well, read on.
+
+Formatting is dependent on if the compile-time configuration `SPIFFS_USE_MAGIC` is enabled or not.
+
+If `SPIFFS_USE_MAGIC` is disabled, spiffs expects a fresh flash where all bits are set. You have two options:
+
+1. Just call a mass erase of the spi flash yourself, not involving spiffs. Then mount.
+
+2. Mount (to configure the run-time parts), unmount, call `SPIFFS_format`, and mount again (sigh).
+
+
+If `SPIFFS_USE_MAGIC` is enabled, mounting procedure will look for magic. Recommended mounting procedure is:
+
+1. Call `SPIFFS_mount`
+
+2. If `SPIFFS_mount` fails with `SPIFFS_ERR_NOT_A_FS`, call `SPIFFS_format`, then call `SPIFFS_mount` again.
+
+
+In all cases: **spiffs must be unmounted when formatting flash**. Bad things will happen otherwise.
+
+#Simple examples#
+
+In following examples, I assume you have a fully working spiffs, configured and mounted. The `spiffs` struct is the variable `fs`.
+
+##Create a file and read it back#
+
+```
+  char buf[12];
+
+  // create a file, delete previous if it already exists, and open it for reading and writing
+  spiffs_file fd = SPIFFS_open(&fs, "my_file", SPIFFS_CREAT | SPIFFS_TRUNC | SPIFFS_RDWR, 0);
+  if (fd < 0) {
+    printf("errno %i\n", SPIFFS_errno(&fs));
+    return;
+  }
+  // write to it
+  if (SPIFFS_write(&fs, fd, (u8_t *)"Hello world", 12) < 0) {
+    printf("errno %i\n", SPIFFS_errno(&fs));
+    return;
+  }
+  // close it
+  SPIFFS_close(&fs, fd);
+
+  // open it
+  fd = SPIFFS_open(&fs, "my_file", SPIFFS_RDWR, 0);
+  if (fd < 0) {
+    printf("errno %i\n", SPIFFS_errno(&fs));
+    return;
+  }
+
+  // read it
+  if (SPIFFS_read(&fs, fd, (u8_t *)buf, 12) < 0) {
+    printf("errno %i\n", SPIFFS_errno(&fs));
+    return;
+  }
+  // close it
+  SPIFFS_close(&fs, fd);
+
+  // check it
+  printf("--> %s <--\n", buf);
+```
+
+### `SPIFFS_creat` function? #
+Why is there a `SPIFFS_creat`? Well, you could create files this way also. This is a posix thing. It is a lot more convenient to create and open it in the same call using `SPIFFS_open`. There's not many cases where one want to create a file and do nothing more.
+
+### What are the flags `SPIFFS_CREAT`, `SPIFFS_TRUNC` etc? #
+As for the flags to `SPIFFS_open`, have a look in [spiffs.h](https://github.com/pellepl/spiffs/blob/master/src/spiffs.h), or even better, [here](http://pubs.opengroup.org/onlinepubs/7908799/xsh/open.html). Just remember, all posix flags are not implemented in spiffs.
 
 ##List contents#
 
-##Seeking#
+```
+  spiffs_DIR d;
+  struct spiffs_dirent e;
+  struct spiffs_dirent *pe = &e;
+
+  SPIFFS_opendir(&fs, "/", &d);
+  while ((pe = SPIFFS_readdir(&d, pe))) {
+    printf("%s [%04x] size:%i\n", pe->name, pe->obj_id, pe->size);
+  }
+  SPIFFS_closedir(&d);
+```
+
+##Seeking in a file#
+
+As opposed to posix, **spiffs cannot create gaps in files**. Sorry. You can seek around, but seeking beyond file end will promptly put the offset at the file end.
+
+TODO
+
+
+##Full dummy example#
+
+TODO
