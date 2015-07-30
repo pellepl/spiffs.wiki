@@ -127,7 +127,7 @@ As spiffs is inherently slow there is a non-posix way of doing this, using `SPIF
 
   SPIFFS_opendir(&fs, "/", &d);
   while ((pe = SPIFFS_readdir(&d, pe))) {
-    if ((strcmp(search, (char*)pe->name) == 0) {
+    if (0 == strcmp(search, (char*)pe->name)) {
       // found it
       fd = SPIFFS_open_by_dirent(&fs, pe, SPIFFS_RDWR, 0);
       break;
