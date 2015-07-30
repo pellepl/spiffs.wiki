@@ -114,6 +114,39 @@ As for the flags to `SPIFFS_open`, have a look in [spiffs.h](https://github.com/
   SPIFFS_closedir(&d);
 ```
 
+##Find a file by name and open it#
+As spiffs is inherently slow there is a non-posix way of doing this, using `SPIFFS_open_by_dirent`. This example in itself is pretty weird, as one could just call `SPIFFS_open` with the filename directly. However, when e.g. opening all files with some prefix it is pretty handy.
+
+```
+  char *search = "myfile.txt";
+  spiffs_DIR d;
+  struct spiffs_dirent e;
+  struct spiffs_dirent *pe = &e;
+
+  spiffs_fd fd = -1;
+
+  SPIFFS_opendir(&fs, "/", &d);
+  while ((pe = SPIFFS_readdir(&d, pe))) {
+    if ((strcmp(search, (char*)pe->name) == 0) {
+      // found it
+      fd = SPIFFS_open_by_dirent(&fs, pe, SPIFFS_RDWR, 0);
+      break;
+    }
+  }
+  SPIFFS_closedir(&d);
+
+  if (fd < 0) {
+    // not found or couldn't open it
+    printf("errno %i\n", SPIFFS_errno(&fs));
+    return;
+  }
+
+  // use it somehow
+  ...
+  // close it
+  SPIFFS_close(&fs, fd);
+```
+
 ##Seeking in a file#
 
 As opposed to posix, **spiffs cannot create gaps in files**. Sorry. You can seek around, but seeking beyond file end will promptly put the offset at the file end.
