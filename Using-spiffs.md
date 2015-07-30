@@ -39,11 +39,15 @@ If `SPIFFS_USE_MAGIC` is disabled, spiffs expects a fresh flash where all bits a
 2. Mount (to configure the run-time parts), unmount, call `SPIFFS_format`, and mount again (sigh).
 
 
-If `SPIFFS_USE_MAGIC` is enabled, mounting procedure will look for magic. Recommended mounting procedure is:
+If `SPIFFS_USE_MAGIC` is enabled, mounting procedure will look for magic. Recommended formatting procedure is as point two above. Recapped:
 
 1. Call `SPIFFS_mount`
 
-2. If `SPIFFS_mount` fails with `SPIFFS_ERR_NOT_A_FS`, call `SPIFFS_format`, then call `SPIFFS_mount` again.
+2. If `SPIFFS_mount` fails with `SPIFFS_ERR_NOT_A_FS`, keep going. Otherwise, call `SPIFFS_unmount`
+
+3. Call `SPIFFS_format`
+
+4. Call `SPIFFS_mount` again.
 
 
 Again, in all cases: **spiffs must be unmounted when formatting flash**. Bad things will happen otherwise.
