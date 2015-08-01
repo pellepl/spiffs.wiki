@@ -245,3 +245,10 @@ If any of build time configurations `SPIFFS_CACHE` or `SPIFFS_CACHE_WR` are disa
 ##Checking filesystem#
 To get an **indication** of how much spare room there is on the flash, call
 ```
+  u32_t total, used;
+  res = SPIFFS_info(&fs, &total, &used);
+```
+As usual, the total amount will be less than what you've given spiffs in terms of flash area, as metadata takes it toll. Also, using `free = total - used` to get free amount of bytes should be taken with a grain of salt. If you plan to create on file filling all the free data, it is probably pretty correct. If you plan to divide up this free space amongst many files it is not very correct, as each new file needs metadata apart from the actual data.
+
+Also, getting `used > total` is an indication of there was a power loss in midst of things. In this case one should run (the never-ending function) `SPIFFS_check(&fs)` to try to mend things.
+
