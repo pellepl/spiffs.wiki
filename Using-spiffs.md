@@ -156,9 +156,92 @@ As spiffs is inherently slow there is a non-posix way of doing this, using `SPIF
 
 As opposed to posix, **spiffs cannot create gaps in files**. Sorry. You can seek around, but seeking beyond file end will promptly put the offset at the file end.
 
-TODO
+```
+  u8_t buf[128];
+  int i, res;
+  u8_t test;
 
+#define SPIFFS_CHECK(x) \
+  if ((x) < 0) { printf("errno:%i\n", SPIFFS_errno(FS)); return; }
 
-##Full dummy example#
+  for (i = 0; i < 128; i++) buf[i] = i;
 
-TODO
+  // create a file with some data in it
+  spiffs_file fd = SPIFFS_open(&fs, "somedata", SPIFFS_CREAT | SPIFFS_RDWR, 0);
+  SPIFFS_CHECK(fd);
+  res = SPIFFS_write(&fs, fd, buf, 128);
+  SPIFFS_CHECK(res);
+  SPIFFS_close(&fs, fd);
+
+  // open for reading
+  fd = SPIFFS_open(&fs, "somedata", SPIFFS_CREAT | SPIFFS_RDONLY, 0);
+  SPIFFS_CHECK(fd);
+
+  // read the last byte of the file
+  res = SPIFFS_lseek(&fs, fd, -1, SPIFFS_SEEK_END);
+  SPIFFS_CHECK(res);
+  res = SPIFFS_read(&fs, fd, &test, 1);
+  SPIFFS_CHECK(res);
+  printf("last byte:%i\n", test); // prints "last byte:127"
+
+  // read the middle byte of the file
+  res = SPIFFS_lseek(&fs, fd, 64, SPIFFS_SEEK_SET);
+  SPIFFS_CHECK(res);
+  res = SPIFFS_read(&fs, fd, &test, 1);
+  SPIFFS_CHECK(res);
+  printf("middle byte:%i\n", test); // prints "middle byte:64"
+
+  // skip 3 bytes from current offset and read next byte (NB we read one byte previously also)
+  res = SPIFFS_lseek(&fs, fd, 3, SPIFFS_SEEK_CUR);
+  SPIFFS_CHECK(res);
+  res = SPIFFS_read(&fs, fd, &test, 1);
+  SPIFFS_CHECK(res);
+  printf("middle+4 byte:%i\n", test); // prints "middle+4 byte:68"
+
+  SPIFFS_close(&fs, fd);
+```
+
+##Remove file#
+You got to options: either by name or by file handle. Pretty self-explanatory.
+```
+  res = SPIFFS_remove(&fs, "supersecret");
+```
+or
+```
+  spiffs_file fd = SPIFFS_open(&fs, "supersecret", SPIFFS_RDWR, 0);
+  .. check fd obviously..
+  res = SPIFFS_fremove(&fs, fd);
+  .. check res obviously..
+  SPIFFS_close(&fs, fd);
+```
+The latter will invalidate the file-handle `fd` but it still needs to be closed to release resources.
+
+##Checking files#
+To check file info, one either calls by name or by file handle:
+```
+  spiffs_stat s;
+  res = SPIFFS_stat(&fs, "foo");
+```
+or
+```
+  spiffs_stat s;
+  res = SPIFFS_fstat(&fs, fd);
+```
+
+The `spiffs_stat` struct contains `name` (file name) and `size` (file length). The struct also contains `obj_id`, the object id, sort of an inode number. `type` is not used for now.
+
+##Rename files#
+Simply call:
+```
+  res = SPIFFS_rename(&fs, "oldfoo", "newfoo");
+```
+
+##Flushing files#
+If any of build time configurations `SPIFFS_CACHE` or `SPIFFS_CACHE_WR` are disabled, this is a no op. Otherwise flushing will store any writes being currently cached to flash.
+```
+  res = SPIFFS_fflush(&fs, fd);
+```
+
+##Checking filesystem#
+To get an **indication** of how much spare room there is on the flash, call
+```
