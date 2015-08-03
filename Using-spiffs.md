@@ -162,7 +162,7 @@ As opposed to posix, **spiffs cannot create gaps in files**. Sorry. You can seek
   u8_t test;
 
 #define SPIFFS_CHECK(x) \
-  if ((x) < 0) { printf("errno:%i\n", SPIFFS_errno(FS)); return; }
+  if ((x) < 0) { printf("errno:%i\n", SPIFFS_errno(&fs)); return; }
 
   for (i = 0; i < 128; i++) buf[i] = i;
 
