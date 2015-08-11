@@ -78,7 +78,10 @@ In following examples, I assume you have a fully working spiffs, configured and 
     return;
   }
   // close it
-  SPIFFS_close(&fs, fd);
+  if (SPIFFS_close(&fs, fd) < 0) {
+    printf("errno %i\n", SPIFFS_errno(&fs));
+    return;
+  }
 
   // open it
   fd = SPIFFS_open(&fs, "my_file", SPIFFS_RDWR, 0);
@@ -93,11 +96,17 @@ In following examples, I assume you have a fully working spiffs, configured and 
     return;
   }
   // close it
-  SPIFFS_close(&fs, fd);
+  if (SPIFFS_close(&fs, fd) < 0) {
+    printf("errno %i\n", SPIFFS_errno(&fs));
+    return;
+  }
 
   // check it
   printf("--> %s <--\n", buf);
 ```
+
+### Do I need to check result after `SPIFFS_close`? #
+Not if any of the build time configurations `SPIFFS_CACHE` or `SPIFFS_CACHE_WR` are disabled. But if both are enabled, writes are cached and might be performed when closing the file. So in this case, yes.
 
 ### `SPIFFS_creat` function? #
 Why is there a `SPIFFS_creat`? Well, you could create files this way also. This is a posix thing. It is a lot more convenient to create and open it in the same call using `SPIFFS_open`. There's not many cases where one want to create a file and do nothing more.
@@ -119,37 +128,40 @@ As for the flags to `SPIFFS_open`, have a look in [spiffs.h](https://github.com/
   SPIFFS_closedir(&d);
 ```
 
-##Find a file by name and open it#
-As spiffs is inherently slow there is a non-posix way of doing this, using `SPIFFS_open_by_dirent`. This example in itself is pretty weird, as one could just call `SPIFFS_open` with the filename directly. However, when e.g. opening all files with some prefix it is pretty handy.
-
+##Find files by name and open it#
+As spiffs is inherently slow when it comes to opening files (as the whole system is searched until the name is found) there is a non-posix way of doing this. This is useful when doing operations on files with e.g. some prefix. One lists file by dirent (as previous example) and use the function `SPIFFS_open_by_dirent`. 
 ```
-  char *search = "myfile.txt";
+  // remove all files starting with "tmp_"
+  char *search_prefix = "tmp_";
   spiffs_DIR d;
   struct spiffs_dirent e;
   struct spiffs_dirent *pe = &e;
+  int res;
 
   spiffs_file fd = -1;
 
   SPIFFS_opendir(&fs, "/", &d);
   while ((pe = SPIFFS_readdir(&d, pe))) {
-    if (0 == strcmp(search, (char*)pe->name)) {
-      // found it
+    if (0 == strncmp(search_prefix, (char *)pe->name, strlen(search_prefix))) {
+      // found one
       fd = SPIFFS_open_by_dirent(&fs, pe, SPIFFS_RDWR, 0);
-      break;
+      if (fd < 0) {
+        printf("errno %i\n", SPIFFS_errno(&fs));
+        return;
+      }
+      res = SPIFFS_remove(&fs, fd);
+      if (res < 0) {
+        printf("errno %i\n", SPIFFS_errno(&fs));
+        return;
+      }
+      res = SPIFFS_close(&fs, fd);
+      if (res < 0) {
+        printf("errno %i\n", SPIFFS_errno(&fs));
+        return;
+      }
     }
   }
   SPIFFS_closedir(&d);
-
-  if (fd < 0) {
-    // not found or couldn't open it
-    printf("errno %i\n", SPIFFS_errno(&fs));
-    return;
-  }
-
-  // use it somehow
-  ...
-  // close it
-  SPIFFS_close(&fs, fd);
 ```
 
 ##Seeking in a file#
@@ -171,7 +183,8 @@ As opposed to posix, **spiffs cannot create gaps in files**. Sorry. You can seek
   SPIFFS_CHECK(fd);
   res = SPIFFS_write(&fs, fd, buf, 128);
   SPIFFS_CHECK(res);
-  SPIFFS_close(&fs, fd);
+  res = SPIFFS_close(&fs, fd);
+  SPIFFS_CHECK(res);
 
   // open for reading
   fd = SPIFFS_open(&fs, "somedata", SPIFFS_CREAT | SPIFFS_RDONLY, 0);
@@ -198,7 +211,8 @@ As opposed to posix, **spiffs cannot create gaps in files**. Sorry. You can seek
   SPIFFS_CHECK(res);
   printf("middle+4 byte:%i\n", test); // prints "middle+4 byte:68"
 
-  SPIFFS_close(&fs, fd);
+  res = SPIFFS_close(&fs, fd);
+  SPIFFS_CHECK(res);
 ```
 
 ##Remove file#
@@ -212,7 +226,8 @@ or
   .. check fd obviously..
   res = SPIFFS_fremove(&fs, fd);
   .. check res obviously..
-  SPIFFS_close(&fs, fd);
+  res = SPIFFS_close(&fs, fd);
+  .. check again..
 ```
 The latter will invalidate the file-handle `fd` but it still needs to be closed to release resources.
 
@@ -251,4 +266,3 @@ To get an **indication** of how much spare room there is on the flash, call
 As usual, the total amount will be less than what you've given spiffs in terms of flash area, as metadata takes it toll. Also, using `free = total - used` to get free amount of bytes should be taken with a grain of salt. If you plan to create on file filling all the free data, it is probably pretty correct. If you plan to divide up this free space amongst many files it is not very correct, as each new file needs metadata apart from the actual data.
 
 Also, getting `used > total` is an indication of there was a power loss in midst of things. In this case one should run (the never-ending function) `SPIFFS_check(&fs)` to try to mend things.
-
