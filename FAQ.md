@@ -7,3 +7,7 @@ A: Apart from the underlying hardware (CPU and SPI flash), it is mainly because 
 A: There is a scheme for updating data: when modifying a page the old page is first marked as being modified, then the new page is written with the updated (and possibly not updated) data. Then the old page is removed, and finally the new page is marked as finalized. In event of a power loss somewhere, there might be two pages with same id, but the status of these pages will indicate which one is valid.
 There also are certain integrity tests that always are tested when accessing files. If the problem can be mended, there will be an attempt to do this if possible. 
 In the early days of spiffs, a full integrity check was made at mount time, but I removed this as it took so long time. It must now be invoked by user. This integrity check will remove such duplicate pages mentioned before and try to fix a bunch of other problems that might arise from power losses.
+
+###Q: How does the cache work?#
+If build time configuration `SPIFFS_CACHE` is enabled, spiffs will keep mirrors of the flash in ram used when reading stuff. If build time configuration `SPIFFS_CACHE_WR` is disabled, all writes are write through. If `SPIFFS_CACHE_WR` is enabled, also writes are cached. The write cache (if there is one) for a file is flushed when calling `SPIFFS_fflush`, `SPIFFS_close`, `SPIFFS_read`, `SPIFFS_fstat`, `SPIFFS_lseek`. All files are flushed when calling `SPIFFS_unmount`.
+This means that e.g. `SPIFFS_read` might give errors concerning write operations.
