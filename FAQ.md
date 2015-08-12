@@ -11,3 +11,6 @@ In the early days of spiffs, a full integrity check was made at mount time, but 
 ###Q: How does the cache work?#
 If build time configuration `SPIFFS_CACHE` is enabled, spiffs will keep mirrors of the flash in ram used when reading stuff. If build time configuration `SPIFFS_CACHE_WR` is disabled, all writes are write through. If `SPIFFS_CACHE_WR` is enabled, also writes are cached. The write cache (if there is one) for a file is flushed when calling `SPIFFS_fflush`, `SPIFFS_close`, `SPIFFS_read`, `SPIFFS_fstat`, `SPIFFS_lseek`. All files are flushed when calling `SPIFFS_unmount`.
 This means that e.g. `SPIFFS_read` might give errors concerning write operations.
+
+###Q: Can spiffs run on an i2c eeprom?#
+Nope. At least none of the i2c eeproms I've come across. Spiffs uses the nor flash way of writing extensively, where a written byte is sort of AND-written. E.g. say you have a byte on your flash being erased, i.e. is 0xFF. If you first write 0xFE and then 0x7F to this same byte, spiffs expects this byte to be read as 0x7E. Of course, one could write a hal for spiffs that first reads what is supposed to be written, then AND writes in memory, and finally stores this ANDed data to the i2c eeprom. Considering i2c bus speeds, the performance would be horrible.
