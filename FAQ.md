@@ -21,7 +21,7 @@ Because of a missing folder. Run `make all` first.
 ###How long will my SPI flash live?#
 That all depends on everything. But, let's construct a simple case where we do not dive into details too much.
 
-Let's say we have a 1MB flash. There is only one file. Each second we open the file, read a number, adds one, and stores it.
+Let's say we have a 1MB flash. There is only one file. Each second we open the file, read a number, increment it, and store the file again.
 
 Suppose we divide the flash into 128 bytes pages and 64k blocks. The flash copes with 10000 erases before it fails.
 
