@@ -19,7 +19,7 @@ Nope. At least none of the i2c eeproms I've come across. Spiffs uses the nor fla
 Because of a missing folder. Run `make all` first.
 
 ###How long will my SPI flash live?#
-That all depends on everything. But, let's construct a simple case where we do not dive into details too much.
+That depends on everything. But, let's construct a simple case where we do not dive into details too much.
 
 Let's say we have a 1MB flash. There is only one file. Each second we open the file, read a number, increment it, and store the file again.
 
