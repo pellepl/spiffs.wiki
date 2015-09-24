@@ -17,3 +17,17 @@ Nope. At least none of the i2c eeproms I've come across. Spiffs uses the nor fla
 
 ###Why does half the tests fail when running `make test`?#
 Because of a missing folder. Run `make all` first.
+
+###How long will my SPI flash live?#
+That all depends on everything. But, let's construct a simple case where we do not dive into details too much.
+
+Let's say we have a 1MB flash. There is only one file. Each second we open the file, read a number, adds one, and stores it.
+
+Suppose we divide the flash into 128 bytes pages and 64k blocks. The flash copes with 10000 erases before it fails.
+
+Thus, we will have 1MB / 64k = 16 blocks. Each block has 512 pages, and one file update will consume two pages (metadata + data), meaning we can do 512/2 = 256 file updates before we've used a full block which needs erasing before reuse. Also, spiffs always need two free blocks.
+
+Considering above, after (16-2) * 256 = 3584 file updates the system is full of deleted pages and blocks will need to be erased. Henceforth, after each 256th file update a block must be erased. As we have 16 blocks and have wear leveling, it will take 256 * 16 file updates before same block is erased again.
+This we can do 10000 times before things fail, so to sum it up we can do 3584 + (256 * 16) * 10000 file updates before the spi flash is worn out, roughly 40960000 times. To play it safe as we haven't considered some extra meta data, we multiply by 0.75 (pretty aggressive) we sum it up to 30,7 million. 
+
+Which is 355 days.
