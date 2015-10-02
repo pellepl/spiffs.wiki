@@ -112,7 +112,7 @@ Not if any of the build time configurations `SPIFFS_CACHE` or `SPIFFS_CACHE_WR` 
 Why is there a `SPIFFS_creat`? Well, you could create files this way also. This is a posix thing. It is a lot more convenient to create and open it in the same call using `SPIFFS_open`. There's not many cases where one want to create a file and do nothing more.
 
 ### What are the flags `SPIFFS_CREAT`, `SPIFFS_TRUNC` etc? #
-As for the flags to `SPIFFS_open`, have a look in [spiffs.h](https://github.com/pellepl/spiffs/blob/master/src/spiffs.h#L110), or even better, [here](http://pubs.opengroup.org/onlinepubs/7908799/xsh/open.html). Just remember, all posix flags are not implemented in spiffs.
+As for the flags to `SPIFFS_open`, have a look in [spiffs.h](https://github.com/pellepl/spiffs/blob/master/src/spiffs.h#L128), or even better, [here](http://pubs.opengroup.org/onlinepubs/7908799/xsh/open.html). Just remember, all posix flags are not implemented in spiffs.
 
 ##List contents#
 
