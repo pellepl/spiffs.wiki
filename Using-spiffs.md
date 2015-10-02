@@ -149,7 +149,7 @@ As spiffs is inherently slow when it comes to opening files (as the whole system
         printf("errno %i\n", SPIFFS_errno(&fs));
         return;
       }
-      res = SPIFFS_remove(&fs, fd);
+      res = SPIFFS_fremove(&fs, fd);
       if (res < 0) {
         printf("errno %i\n", SPIFFS_errno(&fs));
         return;
