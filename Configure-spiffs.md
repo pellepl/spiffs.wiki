@@ -21,7 +21,7 @@ It all depends on what kind of files you will normally store and the performance
 To get started, the easiest is to set sizes of logical page and block to same sizes as the physical page and block. After getting it up and running, one can experiment if needed. Do mind, altering logical block/page sizes will change the file system structure, needing a reformat.
 
 ## Build time config
-All build time config is in the file `spiffs_config.h`. One should work this through and enable/disable/define what is needed. It comes with a default vanilla flavor definition.
+All build time config is in the file [`spiffs_config.h`](https://github.com/pellepl/spiffs/blob/master/src/default/spiffs_config.h). One should work this through and enable/disable/define what is needed. It comes with a default vanilla flavor definition.
 
 ### File system generics
 
@@ -51,7 +51,7 @@ If `SPIFFS_SINGLETON` is enabled, this defines the logical page size.
 If `SPIFFS_SINGLETON` is enabled, this defines the logical block size.
 
 #### Types `spiffs_block_ix`, `spiffs_page_ix`, `spiffs_obj_id`, `spiffs_span_ix`
-These types must be looked over. They depend on the total size of the filesystem, and the logical block and page sizes. See comments in `spiffs_config.h` for each type. These types are included in lookup tables and page headers, so it is suboptimal to have them too wide. On the other hand, setting them too narrow can cause severe bugs. To sum it up:
+These types must be looked over. They depend on the total size of the filesystem, and the logical block and page sizes. See comments in [`spiffs_config.h`](https://github.com/pellepl/spiffs/blob/master/src/default/spiffs_config.h) for each type. These types are included in lookup tables and page headers, so it is suboptimal to have them too wide. On the other hand, setting them too narrow can cause severe bugs. To sum it up:
 
 **Failure to configure these types correctly may result in eternal loops due to overflows, and a bunch of other nastinesses.**
 
