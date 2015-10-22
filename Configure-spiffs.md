@@ -1,4 +1,8 @@
-# SPIFFS configuration
+[File system structure](https://github.com/pellepl/spiffs/wiki/Configure-spiffs#file-system-structure)
+
+[Build time config](https://github.com/pellepl/spiffs/wiki/Configure-spiffs#build-time-config)
+
+[Runtime config](https://github.com/pellepl/spiffs/wiki/Configure-spiffs#runtime-config)
 
 ## File system structure
 
@@ -10,7 +14,7 @@ Then, you need to decide the spiffs logical block size. This must be a 2 log mul
 
 Now, you need to define the spiffs logical page size. The logical page size must be 2 log divisor of the logical block size. A logical page is the smallest data holder element in spiffs. Say you have decided upon a 64kB logical block size. You use 256 bytes as logical page size, thus yielding 256 logical pages per logical block. If you want to store one byte on flash in a spiffs file, at least one logical page is used. Also here the most common choice is to have same logical page size as the physical page size. Having a bigger logical page size will require you to do more coding in the HAL layer for writing, in order not to wrap around the physical page size.
 
-For each block and page comes some metadata, so having very small pages or blocks will leava data/metadata ratio pretty low. Having very large pages will probably leave much of the flash unused. Also, having very many pages will force spiffs to read more, making it slower.
+For each block and page comes some metadata, so having very small pages or blocks will leave data/metadata ratio pretty low. Having very large pages will probably leave much of the flash unused. Also, having very many pages will force spiffs to read more, making it slower.
 
 It all depends on what kind of files you will normally store and the performance you need.
 
@@ -125,3 +129,8 @@ Normally disable this. For the test bench.
 
 #### `SPIFFS_GC_STATS`
 Normally disable this. For the test bench.
+
+## Runtime config
+
+TODO
+
