@@ -1,3 +1,11 @@
+[Quick and dirty integration example](https://github.com/pellepl/spiffs/wiki/Integrate-spiffs#quick-and-dirty-integration-example)
+
+[Things to check](https://github.com/pellepl/spiffs/wiki/Integrate-spiffs#things-to-check)
+
+[Integrating spiffs](https://github.com/pellepl/spiffs/wiki/Integrate-spiffs#integrating-spiffs)
+
+
+
 # QUICK AND DIRTY INTEGRATION EXAMPLE
 
 So, assume you're running a Cortex-M3 board with a 2 MB SPI flash on it. The SPI flash has 64kB blocks. Your project is built using gnumake, and now you want to try things out.
