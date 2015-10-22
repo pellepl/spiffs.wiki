@@ -191,7 +191,7 @@ These functions define the only communication between the SPI flash and the spif
  
 On success these must return 0 (or `SPIFFS_OK`). Anything else will be considered an error and propagated up to `SPIFFS_errno`. 
 
-`spiffs_read` and `spiffs_write` will never be called with parameters that break the logical page boundary. I.e they will always be called with address and sizes within an `phys_offset + log_page_sz * n` >= request > `phys_offset + log_page_sz * (n+1)`. If you've selected a logical page size being as big as the physical page size, you don't need to worry about wrapping buffers and such (if this is the case on your particular SPI flash).
+`spiffs_read` and `spiffs_write` will never be called with parameters that break the logical page boundary. I.e they will always be called with address and sizes within the range `phys_offset + log_page_sz * n` >= request > `phys_offset + log_page_sz * (n+1)`. If you've selected a logical page size being as big as the physical page size, you don't need to worry about wrapping buffers and such (if this is the case on your particular SPI flash).
 
 The address and size on `spiffs_erase` requests will always be on physical block size boundaries. If you've selected a logical block size being, say, 4 * physical block size, `spiffs_erase` will simply be called four times when erasing one logical block. 
 
