@@ -132,5 +132,4 @@ Normally disable this. For the test bench.
 
 ## Runtime config
 
-TODO
-
+This is more or less covered in the [integration section](https://github.com/pellepl/spiffs/wiki/Integrate-spiffs#integrating-spiffs).
