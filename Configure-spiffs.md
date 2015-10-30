@@ -208,6 +208,6 @@ Second case, using same reasoning, we will have (65536 / 256) = 256 pages per bl
 
 Practically, the first case will give you a slower file system (more pages to traverse), but you can cram more files in it (smaller pages gives more granularity) and more data (less free area). Second case will give you faster file system (less pages), but maximum number of files are halved (less pages), and effective data area is less (more free area).
 
-The first case is better if you plan to have more small files, with less requirements on speed.
+The first case is better if you plan to have bigger amount of smaller files, with less requirements on speed.
 
-The second case is better if you plan to store less big files, with more requirements on speed.
+The second case is better if you plan to store smaller amount of bigger files, with more requirements on speed.
