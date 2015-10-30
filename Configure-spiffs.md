@@ -4,6 +4,8 @@
 
 [Runtime config](https://github.com/pellepl/spiffs/wiki/Configure-spiffs#runtime-config)
 
+[Configuration examples](https://github.com/pellepl/spiffs/wiki/Configure-spiffs#configuration-examples)
+
 ## File system structure
 
 First of all, you need to know much memory your SPI flash have, its page size (henceforth called physical page size), and its sector/block size(s) (henceforth called physical block size). This can be collected from the datasheet.
@@ -133,3 +135,79 @@ Normally disable this. For the test bench.
 ## Runtime config
 
 This is more or less covered in the [integration section](https://github.com/pellepl/spiffs/wiki/Integrate-spiffs#integrating-spiffs).
+
+## Configuration examples
+
+Following are some examples of how a configuration could work.
+
+### Small single FS
+
+Having a 32Mbit winbond [W25Q32FV spi flash](https://www.winbond.com/hq/product/code-storage-flash-memory/serial-nor-flash/?__locale=en&partNo=W25Q32FV), the datasheet gives us a physical page size of 256 bytes. We can erase in chunks of 4kB (sector erase), 32kB and 64kB (block erase). 
+
+#### First try
+
+From this, we select a logical page size of 256 bytes, and a logical block size of 32kB. We want to use 512kB of the spi flash for spiffs, being positioned at the end of the spi flash - address 0x380000 (4MB - 512kB).
+
+As we have only one FS in our application, we set
+
+`SPIFFS_SINGLETON = (1)`
+
+We set the FS size to 512kB:
+
+`SPIFFS_CFG_PHYS_SZ = (512*1024)`
+
+The logical block size we set to 32kB:
+
+`SPIFFS_CFG_PHYS_ERASE_SZ = (32*1024)`
+
+The offset of the FS was decided to be at spi flash address 0x380000:
+
+`SPIFFS_CFG_PHYS_ADDR = (0x380000)`
+
+The logical page size was 256 bytes:
+
+`SPIFFS_CFG_LOG_PAGE_SZ = (256)`
+
+And, the logical block size was 32kB:
+
+`SPIFFS_CFG_LOG_BLOCK_SZ = (32*1024)`
+
+Also, we want spiffs to be able to recognize if there is a valid spiffs structure so we set:
+
+`SPIFFS_USE_MAGIC = (1)`
+
+But, when mounting we get error code `-10028 SPIFFS_ERR_MAGIC_NOT_POSSIBLE`. This means there are no bits left where we can put the magic in order to recognize a spiffs structure - see [here](https://github.com/pellepl/spiffs/wiki/Using-spiffs#mounting).
+
+#### Second try
+
+Obviously, one way solve the problem is simply to disable `SPIFFS_USE_MAGIC`.
+
+But, in our example, we really want spiffs to recognize if there is a spiffs structure or not. We redefine:
+
+`SPIFFS_CFG_LOG_PAGE_SZ = (128)`
+
+Now everything works, and we're ready to go.
+
+#### Other options
+
+Another way to get around the `SPIFFS_ERR_MAGIC_NOT_POSSIBLE`, we keep the page size to 256 bytes and instead increase the logical block size:
+
+`SPIFFS_CFG_LOG_BLOCK_SZ = (64*1024)`
+
+With this setting, spiffs will call two erase operations of 32kB each time a logical block is erased. As the spi flash supports 64kB blocks also, it would probably be an optimization to also define: 
+
+`SPIFFS_CFG_PHYS_ERASE_SZ = (64*1024)`
+
+#### Explanation
+
+What is the difference then, you ask? 
+
+In the first case we have 128 bytes logical page size and 32kB sized logical block size. This gives us (32768 / 128) = 256 pages per block, and (512kB / 32kB) = 16 blocks. In all, we will have (256 * 16) = 4096 pages. Spiffs requires that two logical blocks always must be free, so the free area would have summed up to 2 * 32kB = 64kB. Meaning, ignoring other metadata, the FS can store 512kB - 64kB = 448kB.
+
+Second case, using same reasoning, we will have (65536 / 256) = 256 pages per block with (512kB / 64kB) = 8 blocks, yielding (256 * 8) = 2048 pages. Required free area will be 2 * 64kB = 128kB, and the FS can store 384kB.
+
+Practically, the first case will give you a slower file system (more pages to traverse), but you can cram more files in it (smaller pages gives more granularity) and more data (less free area). Second case will give you faster file system (less pages), but maximum number of files are halved (less pages), and effective data area is less (more free area).
+
+The first case is better if you plan to have more small files, with less requirements on speed.
+
+The second case is better if you plan to store less big files, with more requirements on speed.
