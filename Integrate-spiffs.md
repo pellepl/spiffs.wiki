@@ -188,10 +188,12 @@ The target must provide three functions to spiffs:
  - `s32_t (*spiffs_erase)(u32_t addr, u32_t size)`
  
 These functions define the only communication between the SPI flash and the spiffs stack. 
+
+If you need these callbacks to identify to which spiffs struct they belong, check the [`SPIFFS_HAL_CALLBACK_EXTRA`](https://github.com/pellepl/spiffs/wiki/Configure-spiffs#spiffs_hal_callback_extra) switch - useful when running multiple instances of spiffs. If enabled, these function will have the extra argument `struct spiffs_t *fs`.
  
 On success these must return 0 (or `SPIFFS_OK`). Anything else will be considered an error and propagated up to `SPIFFS_errno`. 
 
-`spiffs_read` and `spiffs_write` will never be called with parameters that break the logical page boundary. I.e they will always be called with address and sizes within the range `phys_offset + log_page_sz * n` >= request > `phys_offset + log_page_sz * (n+1)`. If you've selected a logical page size being as big as the physical page size, you don't need to worry about wrapping buffers and such (if this is the case on your particular SPI flash).
+`spiffs_read` and `spiffs_write` will never be called with parameters that break the logical page boundary. I.e they will always be called with address and sizes within the range (`phys_offset + log_page_sz * n`) <= request < (`phys_offset + log_page_sz * (n+1)`). If you've selected a logical page size being as big as the physical page size, you don't need to worry about wrapping buffers and such (if this is the case on your particular SPI flash).
 
 The address and size on `spiffs_erase` requests will always be on physical block size boundaries. If you've selected a logical block size being, say, 4 * physical block size, `spiffs_erase` will simply be called four times when erasing one logical block. 
 
@@ -210,7 +212,7 @@ s32_t SPIFFS_mount(
     u32_t cache_size,
     spiffs_check_callback check_cb_f)
 ```
- - `fs` - points to a spiffs struct. This may be totally uninitialized.
+ - `fs` - points to a spiffs struct. This may be totally uninitialized. Do note, that there is a `user_data` void pointer in this struct which you can set - e.g. if you're running multiple instances of spiffs.
  - `config` - points to a spiffs_config struct. This struct must be initialized when mounting. See below.
  - `work` - a ram memory buffer being double the size of the logical page size. This buffer is used excessively by the spiffs stack. If logical page size is 256, this buffer must be 512 bytes.
  - `fd_space` - a ram memory buffer used for file descriptors.
@@ -239,15 +241,15 @@ If `SPIFFS_FILEHDL_OFFSET` is enabled, you must also define:
 
  - `spiffs_config.fh_ix_offset` - the file descriptor handle offset for this spiffs instance
 
-## Build config
+## Building
 
-makefile: The files needed to be compiled to your target resides in files.mk to
+ - makefile: The files needed to be compiled to your target resides in files.mk to
 be included in your makefile, either by cut and paste or by inclusion.
 
  - Types: spiffs uses the types `u8_t`, `s8_t`, `u16_t`, `s16_t`, `u32_t`, `s32_t`; these must 
 be typedeffed.
 
- - [`spiffs_config.h`](https://github.com/pellepl/spiffs/blob/master/src/default/spiffs_config.h): you also need to define a [`spiffs_config.h`](https://github.com/pellepl/spiffs/blob/master/src/default/spiffs_config.h) header. Example of this is found in the `src/default/` directory.
+ - [`spiffs_config.h`](https://github.com/pellepl/spiffs/blob/master/src/default/spiffs_config.h): you also need to define a [`spiffs_config.h`](https://github.com/pellepl/spiffs/blob/master/src/default/spiffs_config.h) header. Example of this is found in the `src/default/` directory. See [configuration wiki](https://github.com/pellepl/spiffs/wiki/Configure-spiffs) for details.
 
 
 ## RAM
