@@ -235,12 +235,12 @@ The latter will invalidate the file-handle `fd` but it still needs to be closed 
 To check file info, one either calls by name or by file handle:
 ```
   spiffs_stat s;
-  res = SPIFFS_stat(&fs, "foo");
+  res = SPIFFS_stat(&fs, "foo", &s);
 ```
 or
 ```
   spiffs_stat s;
-  res = SPIFFS_fstat(&fs, fd);
+  res = SPIFFS_fstat(&fs, fd, &s);
 ```
 
 The `spiffs_stat` struct contains `name` (file name) and `size` (file length). The struct also contains `obj_id`, the object id, sort of an inode number. `type` is not used for now.
