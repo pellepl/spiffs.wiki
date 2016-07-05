@@ -43,4 +43,6 @@ Thus, we will have 1MB / 64k = 16 blocks. Each block has 512 pages, and one file
 Considering above, after (16-2) * 256 = 3584 file updates the system is full of deleted pages and blocks will need to be erased. Henceforth, after each 256th file update a block must be erased. As we have 16 blocks and have wear leveling, it will take 256 * 16 file updates before same block is erased again.
 This we can do 10000 times before things fail, so to sum it up we can do 3584 + (256 * 16) * 10000 file updates before the spi flash is worn out, roughly 40960000 times. To play it safe as we haven't considered some extra meta data, we multiply by 0.75 (pretty aggressive) we sum it up to 30,7 million. 
 
-Which is 355 days.
+Which at one write per second is 355 days.  
+
+On the other hand, if your update occurs once per minute you can expect a failure in 58 years.
