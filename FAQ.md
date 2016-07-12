@@ -46,3 +46,5 @@ This we can do 10000 times before things fail, so to sum it up we can do 3584 + 
 Which at one write per second is 355 days.  
 
 On the other hand, if your update occurs once per minute you can expect a failure in 58 years.
+
+Also, many flashes today can be erased 100000 times (or more) before failure which would multiply above life time by ten. Check the datasheet.
