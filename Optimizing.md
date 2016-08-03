@@ -6,7 +6,7 @@ Spiffs can be configured in many ways. Looking at the structure, spiffs normally
 
 Following statements are guidelines.
 
-Spiffs needs two free logical blocks. Hence, having less than 6 logical blocks is suboptimal. Having a great deal of logical blocks (more than 512) is valid, but spiffs will need to process a lot of data and this takes time. It might be better to have bigger logical blocks giving smaller number of blocks.
+Spiffs needs two free logical blocks. Hence, having less than 6 logical blocks is suboptimal. Having a great deal of logical blocks (more than 512) is valid, but spiffs will need to process a lot of data and this takes time. It might be better to have bigger logical blocks giving less number of blocks.
 
 Considering logical block size and logical page size, one block should have **at least eight pages per block.** More is better. Upper limit is untested, but more than 1024 pages per block will probably be suboptimal. 32 to 512 pages per block feels reasonable.
 
@@ -14,7 +14,7 @@ Remember, it is perfectly valid to have a logical block size that spans multiple
 
 **This all depends on how large your file system is, the median size of your files, and how the files are accessed and modified. To find your global maximum: test, test, test.**
 
-Then again, as mentioned, spiffs swallows pretty much. If you're not having problems with speed you should perhaps not spend too much time testing this.
+Then again, as mentioned, spiffs swallows pretty much. If you're not having problems with speed you should perhaps not spend too much time testing around.
 
 ## Read and write cache
 
@@ -22,9 +22,9 @@ Then again, as mentioned, spiffs swallows pretty much. If you're not having prob
 
 `SPIFFS_CACHE_WR`
 
-Enabling read cache is highly recommended, and gives a performance boost at the cost of some memory. The more pages you can give, the better of course. But do note, spiffs only supports 32 cache pages. Giving more is waste of ram.
+Enabling read cache is highly recommended, and gives a performance boost at the cost of some memory. The more pages you can give, the better of course. But do note, spiffs only supports up to 32 cache pages. Giving more is waste of ram.
 
-Also, there should be at least one write cache page. Otherwise, one must take care when writing files as all writes will be write through. In this case, only large quantities of data should be written. A loop like the following would wear the spi flash extremely without write cache:
+Also, there should be at least one write cache page. Otherwise, one must take care when writing files as all writes will be write through. Without write cache, only largest possible quantity of data should be written at any time. A loop like the following would wear the spi flash extremely without write cache:
 
 ```
 // Bad example when not having write cache enabled
@@ -51,7 +51,7 @@ int write_one_million_fibonacci_numbers(void) {
 }
 ```
 
-Instead of above, you should buffer as many fibonacci numbers as you can, and then store the buffer. **But only without write cache. Otherwise, above is ok.**
+Instead of above, you should buffer as many fibonacci numbers as you can, and then write the buffer. **But only without write cache. Otherwise, above is ok.**
 
 If you have space for read cache pages, then in 99.999% of all cases you should also enable ```SPIFFS_CACHE_WR```. It will not cost extra memory.
  
@@ -71,7 +71,7 @@ If your application needs to frequently open and close files, and files are open
 
 Temporal locality in our case simply means that if a file was opened briefly before, it is likely to be opened again.
 
-Examples could be the log file of a system, being opened and updated often; or a http server that uses same css for all html pages: each access to an html file will also need to open the css file.
+Examples could be some log file, being opened and updated often; or a http server that uses same css for all html pages: each access to an html file will also need to open the css file.
 
 Let's construct a model of the latter example, the http server, on an ESP8266 for instance. Spiffs is configured to having 4*2kB logical block and 256 byte pages on 1 MB of the spi flash. 
 
@@ -91,14 +91,14 @@ Each html page have a certain probability of being visited by users.
 | 6.html | 5%  |
 | 7.html | 4%  |
 
-Running this in the testbench by randomizing access according to above probabilities 100.000 times, we get:
+Running this in the testbench by randomizing access according to above probabilities 10.000 times, we get:
 
 |                     | Sum HAL read accesses | Sum read bytes from spi flash |
 |---------------------|-----------------------|------------------------------|
 | no temporal cache   | 1595258 | 389395837 |
 | with temporal cache |  276361 |  63361517 |
 
-In this example, spiffs is more than a 80% effecient when it comes to number of HAL spi flash read accesses and number of read bytes from the spi flash with temporal cache enabled.
+In this example, spiffs is more than 80% efficient when it comes to number of HAL spi flash read accesses and number of read bytes from the spi flash with temporal cache enabled.
 
 more TODO
 
