@@ -106,6 +106,6 @@ Running this in the testbench by randomizing access according to above probabili
 | no temporal cache   | 1595258 | 389395837 |
 | with temporal cache |  276361 |  63361517 |
 
-In this example, spiffs is more than 80% efficient when it comes to number of HAL spi flash read accesses and number of read bytes from the spi flash with temporal cache enabled.
+In this example, spiffs is more than 80% more efficient when it comes to number of HAL spi flash read accesses and number of read bytes from the spi flash with temporal cache enabled.
 
 more TODO
