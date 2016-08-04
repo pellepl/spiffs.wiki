@@ -16,6 +16,14 @@ Remember, it is perfectly valid to have a logical block size that spans multiple
 
 Then again, as mentioned, spiffs swallows pretty much. If you're not having problems with speed you should perhaps not spend too much time testing around.
 
+## Execution footprint
+
+Spiffs crunches pretty much data from time to time. Stating the obvious, use compiler optimizations.
+
+If you have some spare tightly coupled memory, you might want to put spiffs work buffer there.
+
+If you only run one spiffs instance, some cpu cycles can be saved using the `SPIFFS_SINGLETON`config.
+
 ## Read and write cache
 
 `SPIFFS_CACHE`
@@ -101,4 +109,3 @@ Running this in the testbench by randomizing access according to above probabili
 In this example, spiffs is more than 80% efficient when it comes to number of HAL spi flash read accesses and number of read bytes from the spi flash with temporal cache enabled.
 
 more TODO
-
