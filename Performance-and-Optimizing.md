@@ -20,15 +20,13 @@ Then again, as mentioned, spiffs swallows pretty much. If you're not having prob
 
 Spiffs crunches pretty much data from time to time. Stating the obvious, use compiler optimizations.
 
-If you have some spare tightly coupled memory, you might want to put spiffs work buffer there.
+If you have some spare tightly coupled memory, you might want to put spiffs work buffer there. If there is even more room, put the cache there also. If there is still place for it, toss in the file descriptor buffer as well.
 
 If you only run one spiffs instance, some cpu cycles can be saved using the `SPIFFS_SINGLETON`config.
 
 ## Read and write cache
 
-`SPIFFS_CACHE`
-
-`SPIFFS_CACHE_WR`
+Configs `SPIFFS_CACHE` (read cache) and `SPIFFS_CACHE_WR` (write cache).
 
 Enabling read cache is highly recommended, and gives a performance boost at the cost of some memory. The more pages you can give, the better of course. But do note, spiffs only supports up to 32 cache pages. Giving more is waste of ram.
 
@@ -63,7 +61,7 @@ Instead of above, you should buffer as many fibonacci numbers as you can, and th
 
 If you have space for read cache pages, then in 99.999% of all cases you should also enable ```SPIFFS_CACHE_WR```. It will not cost extra memory.
  
-## Opening files ###
+## Opening files
 
 Opening a file given a filename will have spiffs search all blocks' first pages (the lookup pages) for object index headers - the file headers. Each found file header is then visited to see if the filename matches.
 
@@ -71,9 +69,9 @@ If lucky, the file is found quickly. If unlucky, lots of data needs to be filter
 
 There are a bunch of ways speeding this up.
 
-### Temporal cache ###
+### Temporal cache
 
-If your application needs to frequently open and close files, and files are opened in a manner of temporal locality, enable
+If your application needs to frequently open and close files, and files are opened in a manner of temporal locality, enable config
 
 `SPIFFS_TEMPORAL_FD_CACHE`
 
@@ -106,6 +104,124 @@ Running this in the testbench by randomizing access according to above probabili
 | no temporal cache   | 1595258 | 389395837 |
 | with temporal cache |  276361 |  63361517 |
 
-In this example, spiffs is more than 80% more efficient when it comes to number of HAL spi flash read accesses and number of read bytes from the spi flash with temporal cache enabled.
+In this example, spiffs is more than **80% more efficient opening files** when it comes to number of HAL spi flash read accesses and number of read bytes from the spi flash with temporal cache enabled.
+
+The temporal fd cache piggybacks on the file descriptor update mechanism. The more file descriptors you have, the more file locations will be remembered. As a result of this, if you open all file descriptors at some point, all cache history is lost.
+
+The price you pay for the temporal cache is six extra bytes per file descriptor and some cpu cycles.
+
+**It is recommended to always enable `SPIFFS_TEMPORAL_FD_CACHE`.**
+
+### Just one or few important files
+
+There is a quick way not wasting time opening files - do not close them. If you have but a few files that must be accessed quickly, and have the memory for it, you can simply open those files in the beginning and never close them.
+
+Opened files are tracked - if the file is moved, the file descriptor is updated internally. Actually, it is valid to open the same file in multiple file descriptors. They will all be updated upon changes to the spi flash.
+
+Just make sure to call `SPIFFS_fflush` after `SPIFFS_write` (i.e. where your `SPIFFS_close` should have been). 
+
+### Handle your own cache
+
+Say you have three file descriptors and ten files, named "0", "1" till "9". If these files are always opened and closed in sequence from "0" to "9", multiple times, the temporal cache will be sidelined. This kind of access pattern is not temporal enough as we have only three descriptors. 
+
+Or you may simply have critical files that must be opened within a certain time.
+
+If opening files is too slow in such cases, it is possible to implement your own cache for these files.
+
+Assuming these files are created, we can scan for them and store the page index for each and one of them in an array. We also hook in a callback function to spiffs - `SPIFFS_set_file_callback_func`. This provides us with notifications when file headers are modified. Thus, we can track our cached files and update our cache. With this, we simply use `SPIFFS_open_by_page` which will open the file on O(1) time. 
+
+
+```
+// Example of rolling your own cache for files that must be opened swiftly
+
+#define NBR_OF_CACHE_FILES    (10)
+
+typedef struct {
+  spiffs_obj_id obj_id; // the file id
+  spiffs_page_ix pix; // the file header location
+} spiffs_cache_entry;
+
+static spiffs_cache_entry own_cache[NBR_OF_CACHE_FILES];
+
+static const char *CACHED_FNAMES[NBR_OF_CACHE_FILES] = {
+  "0","1","2","3","4","5","6","7","8","9"
+};
+
+static void spiffs_cb(spiffs *fs, spiffs_fileop_type op, 
+                      spiffs_obj_id obj_id, spiffs_page_ix pix);
+
+int start(void) {
+  // here goes code for initializing spiffs and mount it
+  ...
+  
+  // register our callback function to spiffs
+  (void)SPIFFS_set_file_callback_func(fs, spiffs_cb);
+  
+  init_cache();
+}
+
+// populate cache, first time
+int init_cache(void) {
+  int res;
+  int i;
+  for (i = 0; i < NBR_OF_CACHE_FILES; i++) {
+    const char *fname = CACHED_FNAMES[i];
+    spiffs_cache_entry *entry = &own_cache[i];
+    spiffs_stat s;
+    res = SPIFFS_stat(fs, fname, &s);
+    if (res != SPIFFS_OK) {
+      break;
+    }
+    entry->obj_id = s.obj_id;
+    entry->pix = s.pix;
+  }
+  return res;
+}
+
+// open one of our cached file by giving index in cache map
+// index 0 will thus open file "0", index 1 will open "1" etc
+spiffs_file open_cached_file(const int file_index, spiffs_flags flags) {
+  if (own_cache[index].pix == 0) {
+    // file deleted, return bad fd
+    return -1;
+  }
+  spiffs_file fd = SPIFFS_open_by_page(fs, own_cache[index].pix, flags, 0);
+  return fd;
+}
+
+// callback function implementation - update cache if any of our files
+// were touched
+// no SPIFFS_nn calls within here please
+static void spiffs_cb(spiffs *fs, spiffs_fileop_type op, 
+                      spiffs_obj_id obj_id, spiffs_page_ix pix) {
+  int i;
+  for (i = 0; i < NBR_OF_CACHE_FILES; i++) {
+    spiffs_cache_entry *entry = &own_cache[i];
+    if (entry->obj_id != obj_id) {
+      continue;
+    }
+
+    switch (op) {
+      case SPIFFS_CB_UPDATED:
+        entry->pix = pix;
+        break;
+      case SPIFFS_CB_CREATED:
+        // our old cached file was deleted and now spiffs is reusing
+        // the obj.id for a new file
+      case SPIFFS_CB_SPIFFS_CB_DELETED:
+        // our cached file was deleted
+      default:
+        // heh?
+        entry->pix = 0; // file no longer valid, clear cache mark
+        break;
+    }    
+    
+    break;
+  }
+}
+
+```
+ 
+## Reading files
 
 more TODO
