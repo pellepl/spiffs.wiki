@@ -285,7 +285,7 @@ tip: call gc in beforehand
 
 write as bigger chunks if possible.
 
-Below is a time graph of writing 100000 bytes, 256 bytes a time, on a pretty full system. The high spikes is the garbage collector kicking in, making room for the data. It can be seen that the spikes grow larger as the system gets more full.
+Below is a time graph of writing 100000 bytes, 256 bytes a time, on a pretty full system. The high spikes is the garbage collector kicking in, making room for the data. It can be seen that the spikes grow larger as the system gets more crammed.
 
 ![Write crammed graph](https://github.com/pellepl/spiffs/wiki/write_on_large_crammed.png)
 
