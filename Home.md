@@ -8,4 +8,6 @@ First and foremost, the API headers are supposed to contain the needed informati
 
 [Using spiffs](https://github.com/pellepl/spiffs/wiki/Using-spiffs)
 
+[Performance and optimizing](https://github.com/pellepl/spiffs/wiki/Performance-and-optimizing)
+
 [FAQ](https://github.com/pellepl/spiffs/wiki/FAQ)

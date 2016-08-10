@@ -1,6 +1,6 @@
 Spiffs' API is posix-like, but not fully posix compliant. That said, there's still a lot to be learned from resources and examples on posix file handling on the internet. I will not try to educate in posix here. This is more of a 'Getting started' page. In these examples, it is assumed that spiffs is successfully configured (see [Configure spiffs](https://github.com/pellepl/spiffs/wiki/Configure-spiffs)).
 
-#First of all#
+#FIRST OF ALL#
 
 ##Checking errors#
 All api functions returns something positive (or zero) when everything is ok and something negative when something is bad.
@@ -57,7 +57,7 @@ If `SPIFFS_USE_MAGIC` is enabled, mounting procedure will look for magic. Recomm
 
 Again, in all cases: **spiffs must be unmounted when formatting flash**. Bad things will happen otherwise.
 
-#Simple examples#
+#SIMPLE EXAMPLES#
 
 In following examples, I assume you have a fully working spiffs, configured and mounted. The `spiffs` struct is the variable `fs`.
 
@@ -105,13 +105,13 @@ In following examples, I assume you have a fully working spiffs, configured and 
   printf("--> %s <--\n", buf);
 ```
 
-### Do I need to check result after `SPIFFS_close`? #
+### Do I need to check result after `SPIFFS_close`?#
 Not if any of the build time configurations `SPIFFS_CACHE` or `SPIFFS_CACHE_WR` are disabled. But if both are enabled, writes are cached and might be performed when closing the file. So in this case, yes.
 
-### `SPIFFS_creat` function? #
+### `SPIFFS_creat` function?#
 Why is there a `SPIFFS_creat`? Well, you could create files this way also. This is a posix thing. It is a lot more convenient to create and open it in the same call using `SPIFFS_open`. There's not many cases where one want to create a file and do nothing more.
 
-### What are the flags `SPIFFS_CREAT`, `SPIFFS_TRUNC` etc? #
+### What are the flags `SPIFFS_CREAT`, `SPIFFS_TRUNC` etc?#
 As for the flags to `SPIFFS_open`, have a look in [spiffs.h](https://github.com/pellepl/spiffs/blob/master/src/spiffs.h#L128), or even better, [here](http://pubs.opengroup.org/onlinepubs/7908799/xsh/open.html). Just remember, all posix flags are not implemented in spiffs.
 
 ##List contents#
@@ -129,7 +129,9 @@ As for the flags to `SPIFFS_open`, have a look in [spiffs.h](https://github.com/
 ```
 
 ##Find files by name and open it#
-As spiffs is inherently slow when it comes to opening files (as the whole system is searched until the name is found) there is a non-posix way of doing this. This is useful when doing operations on files with e.g. some prefix. One lists file by dirent (as previous example) and use the function `SPIFFS_open_by_dirent`. 
+As spiffs is inherently slow when it comes to opening files (as the whole system is searched until the name is found) there is a non-posix way of doing this. This is useful when doing operations on files with e.g. some prefix. One lists file by dirent (as previous example) and use the function `SPIFFS_open_by_dirent`.
+
+Do note that if the any file is modified (except for fully removing) within the dirent iterator, the iterator may become invalid.
 ```
   // remove all files starting with "tmp_"
   char *search_prefix = "tmp_";
@@ -266,3 +268,6 @@ To get an **indication** of how much spare room there is on the flash, call
 As usual, the total amount will be less than what you've given spiffs in terms of flash area, as metadata takes it toll. Also, using `free = total - used` to get free amount of bytes should be taken with a grain of salt. If you plan to create on file filling all the free data, it is probably pretty correct. If you plan to divide up this free space amongst many files it is not very correct, as each new file needs metadata apart from the actual data.
 
 Also, getting `used > total` is an indication of there was a power loss in midst of things. In this case one should run (the never-ending function) `SPIFFS_check(&fs)` to try to mend things.
+
+##Mapping file index to memory#
+TODO
