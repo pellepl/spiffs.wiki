@@ -283,11 +283,15 @@ TODO
 TODO
 tip: call gc in beforehand
 
-write as bigger chunks if possible.
+write bigger chunks if possible.
 
-Below is a time graph of writing 100000 bytes, 256 bytes a time, on a pretty full system. The high spikes is the garbage collector kicking in, making room for the data. It can be seen that the spikes grow larger as the system gets more crammed.
+Below is a time graph of writing 100000 bytes, 256 bytes a time, on a pretty full system - roughly 80% filled. The high spikes comes from the garbage collector, making room for the data. It can be seen that the spikes become more frequent as the system gets more crammed. Write speed is 1384 bytes per second.
 
 ![Write crammed graph](https://github.com/pellepl/spiffs/wiki/write_on_large_crammed.png)
+
+Same write, but on a formatted system, is represented below. Now, the largest spikes represent a rewrite or creation of an index page. In this case, two pages needs to be written instead of one, so in this case the time is roughly doubled. However, no garbage collections are needed. Write speed in this case is 6330 bytes per second. 
+
+![Write clean graph](https://github.com/pellepl/spiffs/wiki/write_on_clean.png)
 
 ##STACK USAGE#
 These stack figures are collected from the stm32 platform.
@@ -299,17 +303,19 @@ Including in this stack usage are formatted prints, the spi driver, and some OS 
 
 |  Function  | Stack usage in bytes |
 |------------|----------------------|
-| `SPIFFS_mount`                         | 376 |
-| `SPIFFS_format`                        | 312 |
+| `SPIFFS_write` (gc required)           | 960 |
+| `SPIFFS_gc`                             | 760 |
+| `SPIFFS_write` (no gc required)        | 576 |
+| `SPIFFS_read`                          | 552 |
+| `SPIFFS_remove`                        | 520 |
 | `SPIFFS_open (non-existing file)` | 432 |
 | `SPIFFS_open (read)`                  | 432 |
-| `SPIFFS_read`                          | 552 |
-| `SPIFFS_write` (no gc required)        | 576 |
-| `SPIFFS_write` (gc required)           | 960 |
-| `SPIFFS_remove`                        | 520 |
 | `SPIFFS_rename`                        | 416 |
-| `SPIFFS_gc`                             | 760 |
+| `SPIFFS_mount`                         | 376 |
 | `SPIFFS_gc_quick`                     | 344 |
-| `SPIFFS_check`                         |  |
+| `SPIFFS_format`                        | 312 |
+| `SPIFFS_check`                         | TBD |
 
+##BINARY IMAGE#
 
+TODO
