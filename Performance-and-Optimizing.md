@@ -4,7 +4,7 @@ All performance graphs and collected from spiffs running on a Cortex CPU: STM32F
 
 Code can be found [here](https://github.com/pellepl/stm32_spiffs). Spiffs is configured according to [this](https://github.com/pellepl/stm32_spiffs/blob/master/src/spiffs_config.h).
 
-#FILE SYSTEM STRUCTURE#
+##FILE SYSTEM STRUCTURE#
 
 Spiffs can be configured in many ways. Looking at the structure, spiffs normally do not complain even if things are oddly configured. The penalty is efficiency, either in flash usage or in time. 
 
@@ -20,7 +20,7 @@ Remember, it is perfectly valid to have a logical block size that spans multiple
 
 Then again, as mentioned, spiffs swallows pretty much. If you're not having problems with speed you should perhaps not spend too much time testing around.
 
-#EXECUTION FOOTPRINT#
+##EXECUTION FOOTPRINT#
 
 Spiffs crunches pretty much data from time to time. Stating the obvious, use compiler optimizations.
 
@@ -28,7 +28,7 @@ If you have some spare tightly coupled memory, you might want to put spiffs work
 
 If you only run one spiffs instance, some cpu cycles can be saved using the `SPIFFS_SINGLETON`config.
 
-#READ AND WRITE CACHE#
+##READ AND WRITE CACHE#
 
 Configs `SPIFFS_CACHE` (read cache) and `SPIFFS_CACHE_WR` (write cache).
 
@@ -65,7 +65,7 @@ Instead of above, you should buffer as many fibonacci numbers as you can, and th
 
 If you have space for read cache pages, then in 99.999% of all cases you should also enable ```SPIFFS_CACHE_WR```. It will not cost extra memory.
  
-#OPENING FILES#
+##OPENING FILES#
 
 Opening a file given a filename will have spiffs search all blocks' first pages (the lookup pages) for object index headers - the file headers. Each found file header is then visited to see if the filename matches.
 
@@ -226,7 +226,7 @@ static void spiffs_cb(spiffs *fs, spiffs_fileop_type op,
 
 ```
  
-#READING FILES#
+##READING FILES#
 
 ###Read as much as possible#
 If possible, read chunks of data instead of byte per byte.
@@ -259,17 +259,17 @@ This translates to following read speeds:
 
 |  Chunk size  | Bytes per second |
 |--------------|------------------|
-| 1024         |                  |
-| 512          |                  |
-| 256          |                  |
-| 128          |                  |
-| 64           |                  |
-| 32           |                  |
-| 16           |                  |
-| 8            |                  |
-| 4            |                  |
-| 2            |                  |
-| 1            |                  |
+| 1024         | 856680           |
+| 512          | 836185           |
+| 256          | 788403           |
+| 128          | 699051           |
+| 64           | 583840           |
+| 32           | 439470           |
+| 16           | 294709           |
+| 8            | 177966           |
+| 4            | 98922            |
+| 2            | 52403            |
+| 1            | 27064            |
 
 
 TODO
@@ -278,12 +278,18 @@ TODO
 
 TODO
 
-#WRITING FILES#
+##WRITING FILES#
 
 TODO
 tip: call gc in beforehand
 
-#STACK USAGE#
+write as bigger chunks if possible.
+
+Below is a time graph of writing 100000 bytes, 256 bytes a time, on a pretty full system. The high spikes is the garbage collector kicking in, making room for the data. It can be seen that the spikes grow larger as the system gets more full.
+
+![Write crammed graph](https://github.com/pellepl/spiffs/wiki/write_on_large_crammed.png)
+
+##STACK USAGE#
 These stack figures are collected from the stm32 platform.
 The project is compiled using gcc 5.3.0, crosscompiled for cortex-M3 with softfloat.
 Optimizer flag is optimizing for size (`-Os`).
@@ -293,17 +299,17 @@ Including in this stack usage are formatted prints, the spi driver, and some OS 
 
 |  Function  | Stack usage in bytes |
 |------------|----------------------|
-| `SPIFFS_mount`                         |  |
-| `SPIFFS_format`                        |  |
-| `SPIFFS_open (non-existing file)` |  |
-| `SPIFFS_open (read)`                  |  |
-| `SPIFFS_open (create)`               |  |
-| `SPIFFS_read`                          |  |
-| `SPIFFS_write`                         |  |
-| `SPIFFS_remove`                        |  |
-| `SPIFFS_rename`                        |  |
-| `SPIFFS_gc`                             |  |
-| `SPIFFS_gc_quick`                     |  |
+| `SPIFFS_mount`                         | 376 |
+| `SPIFFS_format`                        | 312 |
+| `SPIFFS_open (non-existing file)` | 432 |
+| `SPIFFS_open (read)`                  | 432 |
+| `SPIFFS_read`                          | 552 |
+| `SPIFFS_write` (no gc required)        | 576 |
+| `SPIFFS_write` (gc required)           | 960 |
+| `SPIFFS_remove`                        | 520 |
+| `SPIFFS_rename`                        | 416 |
+| `SPIFFS_gc`                             | 760 |
+| `SPIFFS_gc_quick`                     | 344 |
 | `SPIFFS_check`                         |  |
 
 

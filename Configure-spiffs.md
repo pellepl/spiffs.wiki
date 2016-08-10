@@ -6,7 +6,7 @@
 
 [Configuration examples](https://github.com/pellepl/spiffs/wiki/Configure-spiffs#configuration-example)
 
-#FILE SYSTEM STRUCTURE#
+##FILE SYSTEM STRUCTURE#
 
 First of all, you need to know much memory your SPI flash have, its page size (henceforth called physical page size), and its sector/block size(s) (henceforth called physical block size). This can be collected from the datasheet.
 
@@ -24,7 +24,7 @@ It all depends on what kind of files you will normally store and the performance
 
 To get started, the easiest is to set sizes of logical page and block to same sizes as the physical page and block. After getting it up and running, one can experiment if needed. Do mind, altering logical block/page sizes will change the file system structure, needing a reformat.
 
-#BUILD TIME CONFIG#
+##BUILD TIME CONFIG#
 All build time config is in the file [`spiffs_config.h`](https://github.com/pellepl/spiffs/blob/master/src/default/spiffs_config.h). One should work this through and enable/disable/define what is needed. It comes with a default vanilla flavor definition.
 
 ###File system generics#
@@ -151,11 +151,11 @@ Normally disable this. For the test bench.
 ####`SPIFFS_GC_STATS`#
 Normally disable this. For the test bench.
 
-#RUNTIME CONFIG#
+##RUNTIME CONFIG#
 
 This is more or less covered in the [integration section](https://github.com/pellepl/spiffs/wiki/Integrate-spiffs#integrating-spiffs). As good as all runtime config is defined when mounting spiffs.
 
-#CONFIGURATION EXAMPLE#
+##CONFIGURATION EXAMPLE#
 
 Following are some examples of how a configuration could work.
 

@@ -1,8 +1,8 @@
 Spiffs' API is posix-like, but not fully posix compliant. That said, there's still a lot to be learned from resources and examples on posix file handling on the internet. I will not try to educate in posix here. This is more of a 'Getting started' page. In these examples, it is assumed that spiffs is successfully configured (see [Configure spiffs](https://github.com/pellepl/spiffs/wiki/Configure-spiffs)).
 
-#FIRST OF ALL#
+##FIRST OF ALL#
 
-##Checking errors#
+###Checking errors#
 All api functions returns something positive (or zero) when everything is ok and something negative when something is bad.
 
 To get the specific error code for the last failure, `SPIFFS_errno` can be called.
@@ -14,7 +14,7 @@ Not doing so, and considering happy-flow only, will lure out problems that are h
 
 But it's worth it.
 
-##Mounting#
+###Mounting#
 Mounting spiffs is equal to configuring the run-time parts. One simply calls `SPIFFS_mount` with correct parameters and hopes that the return code is ok. See corresponding mount function in [spiffs.h](https://github.com/pellepl/spiffs/blob/master/src/spiffs.h) for details.
 
 Mounting can behave differently depending on if the compile-time configuration `SPIFFS_USE_MAGIC` is enabled or not. If enabled, this configuration will put a magic number somewhere in each block in order to validate that the underlying flash structure is indeed a spiffs file system. 
@@ -29,7 +29,7 @@ However, if `SPIFFS_USE_MAGIC` is enabled, three things can happen.
 
 3. You'll get ok. Yay.
 
-##Formatting#
+###Formatting#
 
 First of all: **spiffs must be unmounted when formatting flash**.
 
@@ -57,11 +57,11 @@ If `SPIFFS_USE_MAGIC` is enabled, mounting procedure will look for magic. Recomm
 
 Again, in all cases: **spiffs must be unmounted when formatting flash**. Bad things will happen otherwise.
 
-#SIMPLE EXAMPLES#
+##SIMPLE EXAMPLES#
 
 In following examples, I assume you have a fully working spiffs, configured and mounted. The `spiffs` struct is the variable `fs`.
 
-##Create a file and read it back#
+###Create a file and read it back#
 
 ```
   char buf[12];
@@ -105,16 +105,16 @@ In following examples, I assume you have a fully working spiffs, configured and 
   printf("--> %s <--\n", buf);
 ```
 
-### Do I need to check result after `SPIFFS_close`?#
+#### Do I need to check result after `SPIFFS_close`?#
 Not if any of the build time configurations `SPIFFS_CACHE` or `SPIFFS_CACHE_WR` are disabled. But if both are enabled, writes are cached and might be performed when closing the file. So in this case, yes.
 
-### `SPIFFS_creat` function?#
+#### `SPIFFS_creat` function?#
 Why is there a `SPIFFS_creat`? Well, you could create files this way also. This is a posix thing. It is a lot more convenient to create and open it in the same call using `SPIFFS_open`. There's not many cases where one want to create a file and do nothing more.
 
-### What are the flags `SPIFFS_CREAT`, `SPIFFS_TRUNC` etc?#
+#### What are the flags `SPIFFS_CREAT`, `SPIFFS_TRUNC` etc?#
 As for the flags to `SPIFFS_open`, have a look in [spiffs.h](https://github.com/pellepl/spiffs/blob/master/src/spiffs.h#L128), or even better, [here](http://pubs.opengroup.org/onlinepubs/7908799/xsh/open.html). Just remember, all posix flags are not implemented in spiffs.
 
-##List contents#
+###List contents#
 
 ```
   spiffs_DIR d;
@@ -128,7 +128,7 @@ As for the flags to `SPIFFS_open`, have a look in [spiffs.h](https://github.com/
   SPIFFS_closedir(&d);
 ```
 
-##Find files by name and open it#
+###Find files by name and open it#
 As spiffs is inherently slow when it comes to opening files (as the whole system is searched until the name is found) there is a non-posix way of doing this. This is useful when doing operations on files with e.g. some prefix. One lists file by dirent (as previous example) and use the function `SPIFFS_open_by_dirent`.
 
 Do note that if the any file is modified (except for fully removing) within the dirent iterator, the iterator may become invalid.
@@ -166,7 +166,7 @@ Do note that if the any file is modified (except for fully removing) within the 
   SPIFFS_closedir(&d);
 ```
 
-##Seeking in a file#
+###Seeking in a file#
 
 As opposed to posix, **spiffs cannot create gaps in files**. Sorry. You can seek around, but seeking beyond file end will promptly put the offset at the file end.
 
@@ -217,7 +217,7 @@ As opposed to posix, **spiffs cannot create gaps in files**. Sorry. You can seek
   SPIFFS_CHECK(res);
 ```
 
-##Remove file#
+###Remove file#
 You got to options: either by name or by file handle. Pretty self-explanatory.
 ```
   res = SPIFFS_remove(&fs, "supersecret");
@@ -233,7 +233,7 @@ or
 ```
 The latter will invalidate the file-handle `fd` but it still needs to be closed to release resources.
 
-##Checking files#
+###Checking files#
 To check file info, one either calls by name or by file handle:
 ```
   spiffs_stat s;
@@ -247,19 +247,19 @@ or
 
 The `spiffs_stat` struct contains `name` (file name) and `size` (file length). The struct also contains `obj_id`, the object id, sort of an inode number. `type` is not used for now.
 
-##Rename files#
+###Rename files#
 Simply call:
 ```
   res = SPIFFS_rename(&fs, "oldfoo", "newfoo");
 ```
 
-##Flushing files#
+###Flushing files#
 If any of build time configurations `SPIFFS_CACHE` or `SPIFFS_CACHE_WR` are disabled, this is a no op. Otherwise flushing will store any writes being currently cached to flash.
 ```
   res = SPIFFS_fflush(&fs, fd);
 ```
 
-##Checking filesystem#
+###Checking filesystem#
 To get an **indication** of how much spare room there is on the flash, call
 ```
   u32_t total, used;
@@ -269,5 +269,5 @@ As usual, the total amount will be less than what you've given spiffs in terms o
 
 Also, getting `used > total` is an indication of there was a power loss in midst of things. In this case one should run (the never-ending function) `SPIFFS_check(&fs)` to try to mend things.
 
-##Mapping file index to memory#
+###Mapping file index to memory#
 TODO
