@@ -252,7 +252,7 @@ while ((len = SPIFFS_read(fs, fd, &data, sizeof(data))) >= SPIFFS_OK) {
 ```
 
 On the stm32 test platform, following graph is from reading a 512kB file with different chunk sizes. The time is measured in milliseconds.
-![Read by chunks graph](https://raw.githubusercontent.com/pellepl/spiffs/wiki/master/read_chunks.png)
+![Read by chunks graph](https://github.com/pellepl/spiffs/wiki/master/read_chunks.png)
 
 This translates to following read speeds:
 
