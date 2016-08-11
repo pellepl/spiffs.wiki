@@ -15,7 +15,7 @@ First, you simply copy the files in [`src/`](https://github.com/pellepl/spiffs/t
 Also copy the [`spiffs_config.h`](https://github.com/pellepl/spiffs/blob/master/src/default/spiffs_config.h) over from the [`src/default/`](https://github.com/pellepl/spiffs/tree/master/src/default) folder.
 
 Try building. This fails, nagging about inclusions and u32_t and whatnot. Open the [`spiffs_config.h`](https://github.com/pellepl/spiffs/blob/master/src/default/spiffs_config.h) and delete the bad inclusions. Also, add following typedefs:
-```
+``` C
   typedef signed int s32_t;
   typedef unsigned int u32_t;
   typedef signed short s16_t;
@@ -26,7 +26,7 @@ Try building. This fails, nagging about inclusions and u32_t and whatnot. Open t
 
 Now it should build. Over to the mounting business. Assume you already implemented the read, write and erase functions to your SPI flash:
 
-```
+``` C
   void my_spi_read(int addr, int size, char *buf)
   void my_spi_write(int addr, int size, char *buf)
   void my_spi_erase(int addr, int size)
@@ -34,7 +34,7 @@ Now it should build. Over to the mounting business. Assume you already implement
 
 In your `main.c` or similar, include the [`spiffs.h`](https://github.com/pellepl/spiffs/blob/master/src/spiffs.h) and do that spiffs struct:
 
-```
+``` C
   #include <spiffs.h>
   
   static spiffs fs;
@@ -42,7 +42,7 @@ In your `main.c` or similar, include the [`spiffs.h`](https://github.com/pellepl
 
 Also, toss up some of the needed buffers:
 
-```
+``` C
   #define LOG_PAGE_SIZE       256
   
   static u8_t spiffs_work_buf[LOG_PAGE_SIZE*2];
@@ -52,7 +52,7 @@ Also, toss up some of the needed buffers:
   
 Now, write the `my_spiffs_mount` function:
 
-```
+``` C
   void my_spiffs_mount() {
     spiffs_config cfg;
     cfg.phys_size = 2*1024*1024; // use all spi flash
@@ -80,7 +80,7 @@ Now, write the `my_spiffs_mount` function:
 Now, build warns about the my_spi_read, write and erase functions. Wrong 
 signatures, so go wrap them:
 
-```
+``` C
   static s32_t my_spiffs_read(u32_t addr, u32_t size, u8_t *dst) {
     my_spi_read(addr, size, dst);
     return SPIFFS_OK;
@@ -99,7 +99,7 @@ signatures, so go wrap them:
 
 Redirect the config in `my_spiffs_mount` to the wrappers instead:
 
-```
+``` C
     cfg.hal_read_f = my_spiffs_read;
     cfg.hal_write_f = my_spiffs_write;
     cfg.hal_erase_f = my_spiffs_erase;
@@ -111,7 +111,7 @@ This is probably due to you having experimented with your SPI flash, so it conta
 
 If all is ok now, you're good to go. Try creating a file and read it back:
 
-```
+``` C
   static void test_spiffs() {
     char buf[12];
     
@@ -201,7 +201,7 @@ The address and size on `spiffs_erase` requests will always be on physical block
 
 In [`spiffs.h`](https://github.com/pellepl/spiffs/blob/master/src/spiffs.h), there is a `SPIFFS_mount` function defined, used to mount spiffs on the SPI flash.
 
-```
+``` C
 s32_t SPIFFS_mount(
 	spiffs *fs, 
 	spiffs_config *config, 

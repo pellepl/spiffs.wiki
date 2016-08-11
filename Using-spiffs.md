@@ -63,7 +63,7 @@ In following examples, I assume you have a fully working spiffs, configured and 
 
 ###Create a file and read it back#
 
-```
+``` C
   char buf[12];
 
   // create a file, delete previous if it already exists, and open it for reading and writing
@@ -116,7 +116,7 @@ As for the flags to `SPIFFS_open`, have a look in [spiffs.h](https://github.com/
 
 ###List contents#
 
-```
+``` C
   spiffs_DIR d;
   struct spiffs_dirent e;
   struct spiffs_dirent *pe = &e;
@@ -132,7 +132,7 @@ As for the flags to `SPIFFS_open`, have a look in [spiffs.h](https://github.com/
 As spiffs is inherently slow when it comes to opening files (as the whole system is searched until the name is found) there is a non-posix way of doing this. This is useful when doing operations on files with e.g. some prefix. One lists file by dirent (as previous example) and use the function `SPIFFS_open_by_dirent`.
 
 Do note that if the any file is modified (except for fully removing) within the dirent iterator, the iterator may become invalid.
-```
+``` C
   // remove all files starting with "tmp_"
   char *search_prefix = "tmp_";
   spiffs_DIR d;
@@ -170,7 +170,7 @@ Do note that if the any file is modified (except for fully removing) within the 
 
 As opposed to posix, **spiffs cannot create gaps in files**. Sorry. You can seek around, but seeking beyond file end will promptly put the offset at the file end.
 
-```
+``` C
   u8_t buf[128];
   int i, res;
   u8_t test;
@@ -219,11 +219,11 @@ As opposed to posix, **spiffs cannot create gaps in files**. Sorry. You can seek
 
 ###Remove file#
 You got to options: either by name or by file handle. Pretty self-explanatory.
-```
+``` C
   res = SPIFFS_remove(&fs, "supersecret");
 ```
 or
-```
+``` C
   spiffs_file fd = SPIFFS_open(&fs, "supersecret", SPIFFS_RDWR, 0);
   .. check fd obviously..
   res = SPIFFS_fremove(&fs, fd);
@@ -235,12 +235,12 @@ The latter will invalidate the file-handle `fd` but it still needs to be closed 
 
 ###Checking files#
 To check file info, one either calls by name or by file handle:
-```
+``` C
   spiffs_stat s;
   res = SPIFFS_stat(&fs, "foo", &s);
 ```
 or
-```
+``` C
   spiffs_stat s;
   res = SPIFFS_fstat(&fs, fd, &s);
 ```
@@ -249,19 +249,19 @@ The `spiffs_stat` struct contains `name` (file name) and `size` (file length). T
 
 ###Rename files#
 Simply call:
-```
+``` C
   res = SPIFFS_rename(&fs, "oldfoo", "newfoo");
 ```
 
 ###Flushing files#
 If any of build time configurations `SPIFFS_CACHE` or `SPIFFS_CACHE_WR` are disabled, this is a no op. Otherwise flushing will store any writes being currently cached to flash.
-```
+``` C
   res = SPIFFS_fflush(&fs, fd);
 ```
 
 ###Checking filesystem#
 To get an **indication** of how much spare room there is on the flash, call
-```
+``` C
   u32_t total, used;
   res = SPIFFS_info(&fs, &total, &used);
 ```
