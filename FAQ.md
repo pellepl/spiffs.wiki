@@ -48,3 +48,6 @@ Which at one write per second is 355 days.
 On the other hand, if your update occurs once per minute you can expect a failure in 58 years.
 
 Also, many flashes today can be erased 100000 times (or more) before failure which would multiply above life time by ten. Check the datasheet.
+
+###Will file list order be preserved?#
+No. When you list files on your file system, the order is arbitrary. Also, due to garbage collection, it may be rescrambled as soon as you make any changes to your file system. If ordering of files are important it is up to the user to take care of this; e.g. by a sequence number in the file name.
