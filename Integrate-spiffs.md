@@ -1,13 +1,12 @@
-[Quick and dirty integration example](https://github.com/pellepl/spiffs/wiki/Integrate-spiffs#quick-and-dirty-integration-example)
+[Quick and dirty integration example](#quick-and-dirty-integration-example)
 
-[Things to check](https://github.com/pellepl/spiffs/wiki/Integrate-spiffs#things-to-check)
+[Things to check](#things-to-check)
 
-[Integrating spiffs](https://github.com/pellepl/spiffs/wiki/Integrate-spiffs#integrating-spiffs)
+[Integrating spiffs](s#integrating-spiffs)
 
 
 
-##QUICK AND DIRTY INTEGRATION EXAMPLE#
-
+## QUICK AND DIRTY INTEGRATION EXAMPLE
 So, assume you're running a Cortex-M3 board with a 2 MB SPI flash on it. The SPI flash has 64kB blocks. Your project is built using gnumake, and now you want to try things out.
 
 First, you simply copy the files in [`src/`](https://github.com/pellepl/spiffs/tree/master/src) to your own source folder. Exclude all files in `test` folder. Then you point out these files in your make script for compilation.
@@ -138,7 +137,7 @@ Compile, run, cross fingers hard, and you'll get the output:
 Got errors? Check [`spiffs.h`](https://github.com/pellepl/spiffs/blob/master/src/spiffs.h) for error definitions to get a clue what went voodoo.
 
 
-##THINGS TO CHECK#
+## THINGS TO CHECK
 
 When you alter the `spiffs_config` values, make sure you also check the typedefs in [`spiffs_config.h`](https://github.com/pellepl/spiffs/blob/master/src/default/spiffs_config.h):
 
@@ -158,7 +157,7 @@ in the `spiffs/` folder. This will run all testcases using the configuration in
 [default/spiffs_config.h](https://github.com/pellepl/spiffs/blob/master/src/default/spiffs_config.h) and [test/params_test.h](https://github.com/pellepl/spiffs/blob/master/src/test/params_test.h). The tests are written for linux but should run under cygwin also.
 
 
-##INTEGRATING SPIFFS#
+## INTEGRATING SPIFFS
 
 In order to integrate spiffs to your embedded target, you will basically need:
  - A SPI flash device which your processor can communicate with
@@ -168,7 +167,7 @@ In order to integrate spiffs to your embedded target, you will basically need:
 
 Other stuff may be needed, threaded systems might need mutexes and so on. 
 
-###Logical structure#
+### Logical structure
 
 First and foremost, one must decide how to divide up the SPI flash for spiffs. Having the datasheet for the actual SPI flash in hand will help. Spiffs can be defined to use all or only parts of the SPI flash.
 
@@ -179,7 +178,7 @@ If following seems arcane, check out the [configuration wiki](https://github.com
  - Decide how much of the SPI flash memory to be used for spiffs. This must be on logical block boundary. If unsafe, use 1 megabyte to start with.
  - Decide where on the SPI flash memory the spiffs area should start. This must be on physical block/sector boundary. If unsafe, use address 0.
 
-###SPI flash API, the hardware abstraction layer#
+### SPI flash API, the hardware abstraction layer
 
 The target must provide three functions to spiffs:
 
@@ -197,7 +196,7 @@ On success these must return 0 (or `SPIFFS_OK`). Anything else will be considere
 
 The address and size on `spiffs_erase` requests will always be on physical block size boundaries. If you've selected a logical block size being, say, 4 * physical block size, `spiffs_erase` will simply be called four times when erasing one logical block. 
 
-###Mount specification#
+### Mount specification
 
 In [`spiffs.h`](https://github.com/pellepl/spiffs/blob/master/src/spiffs.h), there is a `SPIFFS_mount` function defined, used to mount spiffs on the SPI flash.
 
@@ -241,7 +240,7 @@ If `SPIFFS_FILEHDL_OFFSET` is enabled, you must also define:
 
  - `spiffs_config.fh_ix_offset` - the file descriptor handle offset for this spiffs instance
 
-###Building#
+### Building
 
  - makefile: The files needed to be compiled to your target resides in files.mk to
 be included in your makefile, either by cut and paste or by inclusion.
@@ -252,7 +251,7 @@ be typedeffed.
  - [`spiffs_config.h`](https://github.com/pellepl/spiffs/blob/master/src/default/spiffs_config.h): you also need to define a [`spiffs_config.h`](https://github.com/pellepl/spiffs/blob/master/src/default/spiffs_config.h) header. Example of this is found in the `src/default/` directory. See [configuration wiki](https://github.com/pellepl/spiffs/wiki/Configure-spiffs) for details.
 
 
-###RAM#
+### RAM
 
 Spiffs needs ram. It needs a working buffer being double the size of the logical page size. It also needs at least one file descriptor. If cache is enabled (highly recommended), it will also need a bunch of cache pages.
 
