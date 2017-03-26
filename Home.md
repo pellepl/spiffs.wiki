@@ -1,4 +1,4 @@
-#spiffs wiki#
+# spiffs wiki
 
 First and foremost, the API headers are supposed to contain the needed information. On this wiki, there will be more of an overview of parts of spiffs.
 
