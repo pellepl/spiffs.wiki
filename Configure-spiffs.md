@@ -114,7 +114,7 @@ Enabling this flag will open up functions for mapping a files meta data index to
 ### File system tweaks
 
 #### `SPIFFS_GC_MAX_RUNS`
-Defines maximum number of physical block erasesduring a garbage collection. This means a gc at most can free `SPIFFS_GC_MAX_RUNS` x logical block size bytes.
+Defines maximum number of physical block erases during a garbage collection. This parameter controls how much space a gc is allowed to free, i.e. (`SPIFFS_GC_MAX_RUNS` x logical block size) bytes. From this perspective, it seems good to have it very high. But keep in mind that a block erase normally takes time. During a gc the file system is blocked. This parameter is also a cap for how long the file system may be unresponsive during a gc, being (`SPIFFS_GC_MAX_RUNS` x time for one logical block erase) seconds. Also, sometimes the gc cleans blocks being totally full to honor the wear-leveling - such an erase will not free any space. To sum it up, `SPIFFS_GC_MAX_RUNS` should be set according to how much space a gc is supposed to be able to clean up (probably the maximum known filesize) and to the maximum time the file system may be unresponsive.
 
 #### `SPIFFS_GC_HEUR_W_DELET`
 Garbage collection heuristics. Tamper with these to modify wear-leveling. Only for the bold.
