@@ -173,10 +173,10 @@ First and foremost, one must decide how to divide up the SPI flash for spiffs. H
 
 If following seems arcane, check out the [configuration wiki](https://github.com/pellepl/spiffs/wiki/Configure-spiffs).
 
- - Decide the logical size of blocks. This must be a multiple of the biggest physical SPI flash block size. To go safe, use the physical block size - which in many cases is 65536 bytes.
- - Decide the logical size of pages. This must be a 2nd logarithm part of the logical block size. To go safe, use 256 bytes to start with or even better, the physical page size.
- - Decide how much of the SPI flash memory to be used for spiffs. This must be on logical block boundary. If unsafe, use 1 megabyte to start with.
- - Decide where on the SPI flash memory the spiffs area should start. This must be on physical block/sector boundary. If unsafe, use address 0.
+ - Decide the logical size of blocks. This must be a multiple of the biggest physical SPI flash block size. To be safe, use the physical block size - which in many cases is 65536 bytes.
+ - Decide the logical size of pages. This must be a 2nd logarithm part of the logical block size. To be safe, use 256 bytes to start with or even better, the physical page size.
+ - Decide how much of the SPI flash memory to be used for spiffs. This must be on logical block boundary. If unsure, use 1 megabyte to start with.
+ - Decide where on the SPI flash memory the spiffs area should start. This must be on physical block/sector boundary. If unsure, use address 0.
 
 ### SPI flash API, the hardware abstraction layer
 
