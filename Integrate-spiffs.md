@@ -39,7 +39,7 @@ In your `main.c` or similar, include the [`spiffs.h`](https://github.com/pellepl
   static spiffs fs;
 ```
 
-Also, toss up some of the needed buffers:
+Also, toss in some of the needed buffers:
 
 ``` C
   #define LOG_PAGE_SIZE       256
@@ -146,7 +146,7 @@ When you alter the `spiffs_config` values, make sure you also check the typedefs
  - `spiffs_obj_id`
  - `spiffs_span_ix`
 
-The sizes of these typedefs must not underflow, else spiffs might end up in eternal loops. Each typedef is commented what check for.
+The sizes of these typedefs must not underflow, else spiffs might end up in infinite loops. Each typedef is commented what to check for.
 
 Also, if you alter the code or just want to verify your configuration, you can run
 ```
@@ -213,7 +213,7 @@ s32_t SPIFFS_mount(
 ```
  - `fs` - points to a spiffs struct. This may be totally uninitialized. Do note, that there is a `user_data` void pointer in this struct which you can set - e.g. if you're running multiple instances of spiffs.
  - `config` - points to a spiffs_config struct. This struct must be initialized when mounting. See below.
- - `work` - a ram memory buffer being double the size of the logical page size. This buffer is used excessively by the spiffs stack. If logical page size is 256, this buffer must be 512 bytes.
+ - `work` - a ram memory buffer being double the size of the logical page size. This buffer is used extensively by the spiffs stack. If logical page size is 256, this buffer must be 512 bytes.
  - `fd_space` - a ram memory buffer used for file descriptors.
  - `fd_space_size` - the size of the file descriptor buffer. A file descriptor normally is around 32 bytes depending on the build config - the bigger the buffer, the more file descriptors are available.
  - `cache` - a ram memory buffer used for cache. Ignored if cache is disabled in build config. 
