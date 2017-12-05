@@ -55,7 +55,7 @@ If `SPIFFS_SINGLETON` is enabled, this defines the logical page size.
 If `SPIFFS_SINGLETON` is enabled, this defines the logical block size.
 
 #### Types `spiffs_block_ix`, `spiffs_page_ix`, `spiffs_obj_id`, `spiffs_span_ix`
-These types must be looked over. They depend on the total size of the filesystem, and the logical block and page sizes. See comments in [`spiffs_config.h`](https://github.com/pellepl/spiffs/blob/master/src/default/spiffs_config.h) for each type. These types are included in lookup tables and page headers, so it is suboptimal to have them too wide. On the other hand, setting them too narrow can cause severe bugs. To sum it up:
+These types must be set according to the file system requirements. They depend on the total size of the filesystem, and the logical block and page sizes. See comments in [`spiffs_config.h`](https://github.com/pellepl/spiffs/blob/master/src/default/spiffs_config.h) for each type. These types are included in lookup tables and page headers, so it is suboptimal to have them too wide. On the other hand, setting them too narrow can cause severe bugs. To sum it up:
 
 **Failure to configure these types correctly may result in eternal loops due to overflows, and a bunch of other nastinesses.**
 
