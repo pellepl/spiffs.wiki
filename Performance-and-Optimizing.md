@@ -4,7 +4,7 @@ All performance graphs and collected from spiffs running on a Cortex CPU: STM32F
 
 Code can be found [here](https://github.com/pellepl/stm32_spiffs). Spiffs is configured according to [this](https://github.com/pellepl/stm32_spiffs/blob/master/src/spiffs_config.h).
 
-## FILE SYSTEM STRUCTURE
+## FILE SYSTEM STRUCTURE ss
 
 Spiffs can be configured in many ways. Looking at the structure, spiffs normally do not complain even if things are oddly configured. The penalty is efficiency, either in flash usage or in time. 
 
