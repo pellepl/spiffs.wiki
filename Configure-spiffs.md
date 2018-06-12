@@ -70,7 +70,7 @@ It is only valid to enable this when `SPIFFS_CACHE` is enabled.
 #### `SPIFFS_PAGE_CHECK`
 Enable this if spiffs shall check page validity each page access. This ensures safety at the cost of runtime performance. Then again, having cache enabled will make this check cost virtually nothing as all page data is already loaded.
 
-####`SPIFFS_COPY_BUFFER_STACK`
+#### `SPIFFS_COPY_BUFFER_STACK`
 Sometimes spiffs need to copy SPI flash data from one place to another, needing a temporary buffer for shuffling the data. This buffer will reside on stack. If you're sparse on stack RAM, you can set this to a lower value - meaning spiffs will read/write many times, worse performance. There's no meaning setting this bigger than the logical page size.
 
 ### File system extras
