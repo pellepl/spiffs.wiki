@@ -8,7 +8,7 @@
 
 ## FILE SYSTEM STRUCTURE
 
-First of all, you need to know much memory your SPI flash have, its page size (henceforth called physical page size), and its sector/block size(s) (henceforth called physical block size). This can be collected from the datasheet.
+First of all, you need to know how much memory your SPI flash has, its page size (henceforth called physical page size), and its sector/block size(s) (henceforth called physical block size). This can be collected from the datasheet.
 
 Having this, you first need to decide roughly how much of the SPI flash you want to give to spiffs.
 
